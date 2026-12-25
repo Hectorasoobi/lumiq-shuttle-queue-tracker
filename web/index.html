@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LumiQ Campus Shuttle</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e265c;
+            --primary-light: #2d3880;
+            --primary-dark: #0f132e;
+            --accent: #0ea5e9;
+            --accent-light: #e0f2fe;
+            --background: #F4F7F9;
+            --card: #FFFFFF;
+            --text: #1A202C;
+            --muted: #718096;
+            --border: #E2E8F0;
+            --density-vlow: #38A169;
+            --density-low: #48BB78;
+            --density-med: #ECC94B;
+            --density-high: #DD6B20;
+            --density-vhigh: #E53E3E;
+        }
+
+        /* ─── DARK MODE VARIABLES ─── */
+        #mobile-container.dark-mode {
+            --primary: #93c5fd;
+            --primary-light: #60a5fa;
+            --primary-dark: #1e3a8a;
+            --accent: #38bdf8;
+            --accent-light: rgba(56, 189, 248, 0.15);
+            --background: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+        }
+
+        #mobile-container.dark-mode .hero {
+            color: #FFF;
+        }
+        #mobile-container.dark-mode .hero .hero-label { color: #38bdf8; }
+        #mobile-container.dark-mode .hero .hero-title { color: #FFF; }
+        #mobile-container.dark-mode .hero .queue-number { color: #FFF; }
+        #mobile-container.dark-mode .hero .queue-unit { color: rgba(255,255,255,0.7); }
+        #mobile-container.dark-mode .hero .weather-card { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); }
+        #mobile-container.dark-mode .hero .weather-temp { color: #FFF; }
+        #mobile-container.dark-mode .hero .weather-note { color: rgba(255,255,255,0.8); }
+        #mobile-container.dark-mode .hero .density-pill { color: #FFF; }
+        #mobile-container.dark-mode .hero .alert-text { color: rgba(255,255,255,0.8); }
+        #mobile-container.dark-mode .hero .live-text { color: #FFF; }
+        #mobile-container.dark-mode .hero-wave path { fill: #0f172a; }
+        #mobile-container.dark-mode .header { background: #0f172a; }
+        #mobile-container.dark-mode .header h1 { color: #f8fafc; }
+        #mobile-container.dark-mode .tab-bar { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-top: 1px solid rgba(255,255,255,0.1); box-shadow: 0 -4px 10px rgba(0,0,0,0.5); }
+        #mobile-container.dark-mode .card, 
+        #mobile-container.dark-mode .feed-card, 
+        #mobile-container.dark-mode .stop-card, 
+        #mobile-container.dark-mode .source-chip, 
+        #mobile-container.dark-mode .time-card, 
+        #mobile-container.dark-mode .stats-row,
+        #mobile-container.dark-mode .settings-sheet { background: #1e293b; }
+        
+        #mobile-container.dark-mode .stat-box.middle { border-color: #334155; }
+        #mobile-container.dark-mode .view { color: #f8fafc; }
+        #mobile-container.dark-mode .section-title { color: #f8fafc; }
+        #mobile-container.dark-mode .stop-title { color: #f8fafc; }
+        #mobile-container.dark-mode .time-text { color: #f8fafc; }
+        #mobile-container.dark-mode .feed-name { color: #f8fafc; }
+        #mobile-container.dark-mode .cap-title { color: #f8fafc; }
+        #mobile-container.dark-mode .stat-val { color: #f8fafc; }
+        #mobile-container.dark-mode .src-val { color: #f8fafc; }
+        #mobile-container.dark-mode .settings-title { color: #f8fafc; }
+        #mobile-container.dark-mode .setting-left { color: #f8fafc; }
+        #mobile-container.dark-mode .profile-name { color: #f8fafc; }
+        #mobile-container.dark-mode .conf-text { color: #f8fafc; }
+        #mobile-container.dark-mode .slider-val { color: #f8fafc; }
+        #mobile-container.dark-mode .btn { background: #38bdf8; color: #0f172a; }
+        #mobile-container.dark-mode .btn-outline { background: #1e293b; border-color: #f87171; color: #f87171; }
+        #mobile-container.dark-mode input, 
+        #mobile-container.dark-mode textarea { background: #0f172a; color: #f8fafc; border-color: #334155; }
+        #mobile-container.dark-mode select { background: #0f172a; color: #f8fafc; border-color: #334155; }
+        #mobile-container.dark-mode .dot { background: #1e293b; border-color: #334155; }
+        #mobile-container.dark-mode .line-seg { background: #334155; }
+
+        /* ─── MICRO ANIMATIONS ─── */
+        .btn, .l-btn, .l-btn-outline, .tab, .source-chip, .stop-card, .time-card, .alert-toggle, .live-chip, .density-pill, .hero-top > div:last-child > div:last-child, .feed-card {
+            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .btn:active, .l-btn:active, .l-btn-outline:active, .tab:active, .source-chip:active, .stop-card:active, .time-card:active, .alert-toggle:active, .hero-top > div:last-child > div:last-child:active, .feed-card:active {
+            transform: scale(0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        
+        body {
+            background-color: #0f132e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #mobile-container {
+            width: 100%;
+            max-width: 428px;
+            height: 100vh; /* Fallback */
+            height: 100dvh;
+            max-height: 926px;
+            background-color: var(--background);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        @media (min-width: 500px) {
+            #mobile-container {
+                width: 390px;
+                height: 844px;
+                max-height: 90vh;
+                border-radius: 40px;
+                border: 8px solid #000;
+                box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            }
+        }
+
+        /* Views */
+        .view {
+            flex: 1;
+            overflow-y: auto;
+            display: none;
+            padding-bottom: 30px;
+            animation: fadeIn 0.3s ease-out;
+            scrollbar-width: none; /* Firefox */
+        }
+        .view::-webkit-scrollbar { 
+            display: none; /* Chrome, Safari, Edge */
+        }
+        .view.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        /* Staggered Animations for Elements */
+        .view.active > .hero {
+            animation: slideUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, gradientBG 15s ease infinite;
+            opacity: 0;
+        }
+        .view.active > .stats-row, .view.active > .section {
+            animation: slideUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            opacity: 0;
+        }
+        .view.active > .stats-row { animation-delay: 0.1s; }
+        .view.active > .section:nth-of-type(1) { animation-delay: 0.15s; }
+        .view.active > .section:nth-of-type(2) { animation-delay: 0.25s; }
+        .view.active > .section:nth-of-type(3) { animation-delay: 0.35s; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ─── RIPPLE EFFECT ─── */
+        .ripple-host { position: relative; overflow: hidden; }
+        .ripple-host .ripple {
+            position: absolute; border-radius: 50%;
+            background: rgba(14, 165, 233, 0.25);
+            transform: scale(0); animation: rippleAnim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+        /* ─── STAR BOUNCE ─── */
+        @keyframes starBounce {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.4); }
+            50% { transform: scale(0.9); }
+            75% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        .star { cursor: pointer; transition: color 0.2s; }
+        .star.bounce { animation: starBounce 0.4s ease; }
+
+        /* ─── CONFETTI ─── */
+        .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden; }
+        .confetti-piece {
+            position: absolute; width: 10px; height: 10px; border-radius: 2px;
+            animation: confettiFall 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            opacity: 0;
+        }
+        @keyframes confettiFall {
+            0% { opacity: 1; transform: translateY(0) rotateZ(0deg) scale(1); }
+            100% { opacity: 0; transform: translateY(400px) rotateZ(720deg) scale(0.3); }
+        }
+
+        /* ─── CINEMATIC WEATHER EFFECTS ─── */
+        #weather-effects { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 0; animation: fxFadeIn 1s ease-out; }
+        @keyframes fxFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .hero > *:not(#weather-effects) { position: relative; z-index: 1; }
+        
+        /* Sun & Volumetric Light & Dust */
+        .wx-sun-glow { position: absolute; top: -150px; right: -100px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(255,245,180,0.8) 0%, rgba(255,245,180,0.2) 40%, transparent 70%); border-radius: 50%; animation: sunPulse 6s ease-in-out infinite alternate; filter: blur(20px); }
+        .wx-sun-core { position: absolute; top: -50px; right: -50px; width: 250px; height: 250px; background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,250,220,0.6) 40%, transparent 80%); border-radius: 50%; filter: blur(10px); }
+        .wx-sun-beam { position: absolute; top: -100px; right: 0; width: 150%; height: 300px; background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.4), transparent); transform-origin: top right; animation: sunSweep 15s ease-in-out infinite alternate; filter: blur(30px); }
+        .wx-dust { position: absolute; width: 8px; height: 8px; background: rgba(255,255,255,0.6); border-radius: 50%; filter: blur(3px); animation: dustFloat linear infinite; }
+        @keyframes sunPulse { 0% { transform: scale(1); opacity: 0.85; } 100% { transform: scale(1.1); opacity: 1; } }
+        @keyframes sunSweep { 0% { transform: rotate(-20deg) translateY(-50px); } 100% { transform: rotate(10deg) translateY(50px); } }
+        @keyframes dustFloat { 0% { transform: translateY(150px) translateX(-50px); opacity: 0; } 20% { opacity: 0.6; } 80% { opacity: 0.6; } 100% { transform: translateY(-150px) translateX(50px); opacity: 0; } }
+        
+        /* Parallax Clouds */
+        .wx-cloud { position: absolute; border-radius: 100px; animation: cloudDrift linear infinite; box-shadow: inset 0 -10px 20px rgba(0,0,0,0.05); }
+        .wx-cloud::before { content: ''; position: absolute; width: 60%; height: 120%; background: inherit; border-radius: 50%; top: -50%; left: 15%; box-shadow: inherit; }
+        .wx-cloud::after { content: ''; position: absolute; width: 50%; height: 100%; background: inherit; border-radius: 50%; top: -30%; right: 15%; box-shadow: inherit; }
+        .wx-cloud-back { background: rgba(255,255,255,0.15); filter: blur(8px); z-index: 1; }
+        .wx-cloud-mid { background: rgba(255,255,255,0.3); filter: blur(4px); z-index: 2; }
+        .wx-cloud-front { background: rgba(255,255,255,0.5); filter: blur(2px); z-index: 3; box-shadow: inset 0 -10px 20px rgba(0,0,0,0.1); }
+        @keyframes cloudDrift { 0% { transform: translateX(-400px); } 100% { transform: translateX(600px); } }
+        
+        /* 3D Rain & Lightning */
+        .wx-rain { position: absolute; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.9)); animation: rainFall linear infinite; }
+        .wx-rain-back { width: 1px; filter: blur(1px); opacity: 0.4; }
+        .wx-rain-mid { width: 2px; filter: blur(0.5px); opacity: 0.7; }
+        .wx-rain-front { width: 3px; filter: blur(0px); opacity: 1; }
+        .wx-splash { position: absolute; bottom: 0; width: 10px; height: 4px; border: 1px solid rgba(255,255,255,0.6); border-radius: 50%; border-top: none; animation: splash 0.3s ease-out infinite; opacity: 0; transform: scale(0); }
+        @keyframes rainFall { 0% { transform: translateY(-100px) rotate(15deg); opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(500px) rotate(15deg); opacity: 0; } }
+        @keyframes splash { 0% { opacity: 1; transform: scale(0.5) translateY(0); } 100% { opacity: 0; transform: scale(2) translateY(-10px); } }
+        .wx-lightning { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #FFF; opacity: 0; mix-blend-mode: overlay; animation: lightningFlash 8s infinite; pointer-events: none; }
+        @keyframes lightningFlash { 0%, 93%, 96%, 98%, 100% { opacity: 0; } 94%, 97% { opacity: 0.5; } }
+        
+        /* Snow */
+        .wx-snow { position: absolute; background: #FFF; border-radius: 50%; animation: snowFall linear infinite; }
+        .wx-snow-back { width: 3px; height: 3px; opacity: 0.4; filter: blur(2px); }
+        .wx-snow-mid { width: 5px; height: 5px; opacity: 0.7; filter: blur(1px); }
+        .wx-snow-front { width: 8px; height: 8px; opacity: 1; filter: blur(0px); }
+        @keyframes snowFall { 0% { transform: translateY(-50px) translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(500px) translateX(50px); opacity: 0; } }
+
+        /* Wind */
+        .wx-wind-streak { position: absolute; height: 1px; background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.4), rgba(255,255,255,0)); animation: windBlow linear infinite; border-radius: 2px; transform: rotate(10deg); }
+        .wx-leaf { position: absolute; width: 10px; height: 6px; background: #fbbf24; border-radius: 10px 0 10px 0; animation: leafBlow linear infinite; }
+        @keyframes windBlow { 0% { transform: translateX(-200px) rotate(10deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(800px) rotate(10deg); opacity: 0; } }
+        @keyframes leafBlow { 0% { transform: translateX(-50px) translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(600px) translateY(100px) rotate(720deg); opacity: 0; } }
+
+        /* ─── GLOWING ACTIVE TAB ─── */
+        .tab.active i {
+            filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.6));
+            animation: tabGlow 2s ease-in-out infinite;
+        }
+        @keyframes tabGlow {
+            0%, 100% { filter: drop-shadow(0 0 4px rgba(14, 165, 233, 0.4)); }
+            50% { filter: drop-shadow(0 0 10px rgba(14, 165, 233, 0.8)); }
+        }
+
+        /* ─── ANALYTICS CARD STAGGER ─── */
+        #view-analytics.active .card,
+        #view-analytics.active .section-title {
+            animation: cardStagger 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            opacity: 0;
+        }
+        #view-analytics.active .card:nth-of-type(1) { animation-delay: 0.05s; }
+        #view-analytics.active .section-title:nth-of-type(1) { animation-delay: 0.1s; }
+        #view-analytics.active .card:nth-of-type(2) { animation-delay: 0.15s; }
+        #view-analytics.active .section-title:nth-of-type(2) { animation-delay: 0.2s; }
+        #view-analytics.active .card:nth-of-type(3) { animation-delay: 0.25s; }
+        @keyframes cardStagger {
+            from { opacity: 0; transform: translateY(16px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* ─── ROUTE TITLE SLIDE ─── */
+        @keyframes slideTitleOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(-30px); }
+        }
+        @keyframes slideTitleIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .title-slide-out { animation: slideTitleOut 0.2s ease-in forwards; }
+        .title-slide-in { animation: slideTitleIn 0.25s ease-out forwards; }
+
+        /* ─── SVG WAVE ─── */
+        .hero-wave {
+            position: relative; margin-top: -2px; line-height: 0;
+        }
+        .hero-wave svg { display: block; width: 100%; height: 28px; }
+        .hero-wave path {
+            animation: waveShift 8s ease-in-out infinite alternate;
+        }
+        @keyframes waveShift {
+            0% { d: path('M0,8 C80,24 160,0 240,12 C320,24 400,4 480,16 L480,30 L0,30 Z'); }
+            100% { d: path('M0,16 C80,2 160,24 240,8 C320,0 400,20 480,10 L480,30 L0,30 Z'); }
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            height: 70px;
+            margin: 0 16px 16px 16px;
+            border-radius: 35px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            z-index: 100;
+        }
+        .tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--muted);
+            cursor: pointer;
+            width: 60px;
+            padding: 6px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+        .tab.active {
+            color: var(--accent);
+            background-color: rgba(14, 165, 233, 0.1);
+        }
+        .tab i { font-size: 24px; }
+        .tab span { font-size: 10px; font-weight: 600; margin-top: 2px; }
+
+        /* General Styles */
+        .section { padding: 0 20px; margin-top: 24px; }
+        .section-title { font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+        .card {
+            background: #FFF; border-radius: 16px; padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: all 0.3s ease;
+        }
+        .header { padding: 40px 24px 20px; background: var(--background); }
+        .header h1 { font-size: 28px; font-weight: 800; color: var(--primary); }
+        .header p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+        /* Home Hero Background Colors */
+        @property --h-c1 { syntax: '<color>'; inherits: true; initial-value: #1e265c; }
+        @property --h-c2 { syntax: '<color>'; inherits: true; initial-value: #2d3880; }
+        @property --h-c3 { syntax: '<color>'; inherits: true; initial-value: #0f132e; }
+        @property --h-c4 { syntax: '<color>'; inherits: true; initial-value: #1e3a8a; }
+
+        /* Weather Dynamic Themes */
+        #mobile-container.weather-sunny {
+            --h-c1: #0ea5e9; --h-c2: #38bdf8; --h-c3: #0284c7; --h-c4: #7dd3fc;
+        }
+        #mobile-container.weather-cloudy {
+            --h-c1: #64748b; --h-c2: #94a3b8; --h-c3: #475569; --h-c4: #cbd5e1;
+        }
+        #mobile-container.weather-rainy {
+            --h-c1: #334155; --h-c2: #475569; --h-c3: #1e293b; --h-c4: #64748b;
+        }
+        #mobile-container.weather-snowy {
+            --h-c1: #94a3b8; --h-c2: #cbd5e1; --h-c3: #64748b; --h-c4: #e2e8f0;
+        }
+        #mobile-container.weather-windy {
+            --h-c1: #9ca3af; --h-c2: #d1d5db; --h-c3: #6b7280; --h-c4: #e5e7eb;
+        }
+
+        /* Dark Mode Weather Themes */
+        #mobile-container.dark-mode.weather-sunny {
+            --h-c1: #0c4a6e; --h-c2: #0284c7; --h-c3: #082f49; --h-c4: #0369a1;
+        }
+        #mobile-container.dark-mode.weather-cloudy {
+            --h-c1: #1e293b; --h-c2: #334155; --h-c3: #0f172a; --h-c4: #475569;
+        }
+        #mobile-container.dark-mode.weather-rainy {
+            --h-c1: #020617; --h-c2: #0f172a; --h-c3: #000000; --h-c4: #1e293b;
+        }
+        #mobile-container.dark-mode.weather-snowy {
+            --h-c1: #1e293b; --h-c2: #475569; --h-c3: #0f172a; --h-c4: #334155;
+        }
+        #mobile-container.dark-mode.weather-windy {
+            --h-c1: #1f2937; --h-c2: #374151; --h-c3: #111827; --h-c4: #4b5563;
+        }
+
+        /* Home Hero */
+        .hero {
+            background: linear-gradient(-45deg, var(--h-c1), var(--h-c2), var(--h-c3), var(--h-c4));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            transition: --h-c1 1s ease, --h-c2 1s ease, --h-c3 1s ease, --h-c4 1s ease;
+            padding: 40px 24px 32px;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            color: #FFF;
+            text-align: center;
+        }
+        .hero-top { display: flex; justify-content: space-between; align-items: flex-start; text-align: left; }
+        .hero-label { color: var(--accent); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .hero-title { font-size: 22px; font-weight: 800; margin-top: 2px; }
+        .live-chip { background: rgba(255,255,255,0.12); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 6px 12px; border-radius: 20px; display: flex; align-items: center; gap: 6px; }
+        .live-dot { width: 8px; height: 8px; background: #48BB78; border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+        .live-text { font-size: 12px; font-weight: 700; }
+        .queue-hero { margin: 20px 0; position: relative; overflow: hidden; border-radius: 16px; }
+        .queue-hero::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg); animation: shimmer 4s infinite; pointer-events: none;
+        }
+        @keyframes shimmer { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
+        .queue-number { font-size: 72px; font-weight: 800; line-height: 1; transition: all 0.3s; }
+        .queue-unit { color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 500; margin-top: 4px; }
+        .density-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.15); padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 14px; transition: background 0.3s; animation: pulseDensity 3s ease-in-out infinite; }
+        @keyframes pulseDensity { 0% { transform: scale(1); box-shadow: 0 0 0 rgba(255,255,255,0); } 50% { transform: scale(1.02); box-shadow: 0 4px 12px rgba(255,255,255,0.1); } 100% { transform: scale(1); box-shadow: 0 0 0 rgba(255,255,255,0); } }
+
+        /* Stats Row */
+        .stats-row {
+            display: flex; margin: -20px 20px 0; background: #FFF; border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06); padding: 4px;
+        }
+        .stat-box { flex: 1; text-align: center; padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .stat-box.middle { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+        .stat-val { font-size: 20px; font-weight: 800; color: var(--primary); transition: all 0.3s; }
+        .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+
+        /* Capacity */
+        .cap-header { display: flex; justify-content: space-between; margin-bottom: 14px; }
+        .cap-title { font-weight: 700; color: var(--primary); }
+        .cap-val { font-weight: 700; color: var(--muted); }
+        .cap-track { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+        .cap-fill { height: 100%; transition: width 0.5s ease-out, background 0.5s; width: 0%; border-radius: 5px; }
+
+        /* Sources */
+        .sources-row { display: flex; gap: 12px; }
+        .source-chip { flex: 1; display: flex; align-items: center; gap: 10px; background: #FFF; padding: 14px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .src-val { font-size: 18px; font-weight: 800; color: var(--primary); transition: all 0.3s; }
+        .src-lbl { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+
+        /* Analytics */
+        .conf-center { display: flex; justify-content: center; margin-bottom: 16px; position: relative; }
+        .svg-circle { transform: rotate(-90deg); }
+        .conf-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 28px; font-weight: 800; color: var(--primary); }
+        .conf-hint { border-left: 4px solid var(--density-vlow); padding: 8px 12px; background: var(--background); border-radius: 8px; font-size: 13px; color: var(--muted); font-style: italic; }
+        
+        /* Heatmap */
+        .heatmap-wrap { display: flex; justify-content: space-between; align-items: flex-end; height: 140px; padding-top: 20px; }
+        .heat-col { display: flex; flex-direction: column; align-items: center; flex: 1; }
+        .heat-bar-bg { width: 20px; height: 100px; background: var(--border); border-radius: 10px; display: flex; align-items: flex-end; margin-bottom: 8px; overflow: hidden; }
+        .heat-bar-fill { width: 100%; border-radius: 10px; background: var(--primary); transition: height 1s ease-out; }
+        .heat-time { font-size: 10px; font-weight: 600; color: var(--muted); }
+        
+        /* Weather & Alerts */
+        .weather-card { display: flex; align-items: center; background: rgba(255,255,255,0.15); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 16px; margin-bottom: 24px; gap: 12px; }
+        .weather-temp { color: #FFF; font-size: 14px; font-weight: 700; }
+        .weather-note { color: rgba(255,255,255,0.8); font-size: 12px; margin-top: 2px; }
+        .alert-toggle { display: inline-flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 8px 16px; border-radius: 20px; margin-top: 16px; gap: 12px; cursor: pointer; transition: all 0.3s; min-width: 140px; }
+        .alert-toggle.active { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.1); }
+        .alert-text { color: rgba(255,255,255,0.8); font-size: 13px; font-weight: 600; }
+        .alert-toggle.active .alert-text { color: var(--accent); }
+        .alert-toggle.active i { color: var(--accent) !important; }
+        
+        /* Timetables */
+        .time-scroll { display: flex; overflow-x: auto; gap: 12px; padding-bottom: 10px; -ms-overflow-style: none; scrollbar-width: none; }
+        .time-scroll::-webkit-scrollbar { display: none; }
+        .time-card { background: #FFF; padding: 14px 20px; border-radius: 14px; border: 2px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 80px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .time-card.next { border-color: var(--primary); background: var(--accent-light); }
+        .time-text { font-size: 16px; font-weight: 700; color: var(--muted); }
+        .time-card.next .time-text { color: var(--primary); font-size: 18px; }
+        .time-label { color: var(--primary); font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 2px; display: none; }
+        .time-card.next .time-label { display: block; }
+        
+        /* Map */
+        .map-row { display: flex; margin-bottom: 24px; }
+        .line-col { width: 30px; display: flex; flex-direction: column; align-items: center; margin-right: 16px; }
+        .dot { width: 24px; height: 24px; border-radius: 50%; background: #FFF; border: 4px solid var(--border); margin-top: 16px; z-index: 2; display: flex; justify-content: center; align-items: center; transition: all 0.3s; }
+        .dot.active { border-color: var(--primary); }
+        .inner-dot { width: 8px; height: 8px; background: var(--primary); border-radius: 50%; display: none; }
+        .dot.active .inner-dot { display: block; }
+        .line-seg { width: 3px; background: var(--border); flex: 1; margin: -4px 0 -24px 0; z-index: 1; }
+        .stop-card { flex: 1; display: flex; background: #FFF; border-radius: 16px; padding: 16px; border: 2px solid transparent; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.04); position: relative; }
+        .stop-card.active { border-color: var(--primary); background: var(--accent-light); }
+        .stop-icon { width: 48px; height: 48px; background: var(--background); border-radius: 12px; display: flex; justify-content: center; align-items: center; margin-right: 16px; transition: all 0.3s; }
+        .stop-card.active .stop-icon { background: var(--primary); color: #FFF; }
+        .stop-card.active .stop-icon i { color: #FFF !important; }
+        .stop-info { display: flex; flex-direction: column; justify-content: center; flex: 1; }
+        .stop-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; color: var(--text); }
+        .stop-card.active .stop-title { color: var(--primary); }
+        .stop-desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
+        .active-badge { position: absolute; top: -10px; right: 16px; background: var(--primary); color: #FFF; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 12px; text-transform: uppercase; display: none; }
+        .stop-card.active .active-badge { display: block; }
+
+        /* Report & Admin */
+        input[type=range] { width: 100%; margin: 15px 0; }
+        .slider-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; margin-top: -5px; }
+        .btn { background: var(--primary); color: #FFF; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 700; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; margin-top: 16px; }
+        .slider-val { font-size: 32px; font-weight: 800; color: var(--primary); text-align: center; }
+        .stars { display: flex; justify-content: center; gap: 12px; font-size: 42px; color: var(--border); margin-bottom: 12px; cursor: pointer; }
+        .star.active { color: #F59E0B; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+        .form-group input { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 15px; }
+
+        /* Settings Modal */
+        .settings-modal { position: absolute; bottom: 0; left: 0; right: 0; top: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .settings-modal.active { opacity: 1; pointer-events: all; }
+        .settings-sheet { background: #FFF; border-top-left-radius: 28px; border-top-right-radius: 28px; padding: 24px; padding-bottom: 40px; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1); }
+        .settings-modal.active .settings-sheet { transform: translateY(0); }
+        .settings-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .settings-title { font-size: 20px; font-weight: 800; color: var(--primary); }
+        .profile-sec { text-align: center; margin-bottom: 24px; }
+        .profile-avatar { width: 64px; height: 64px; background: #FFF; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .profile-name { font-size: 22px; font-weight: 800; color: var(--primary); }
+        .profile-points { font-size: 14px; font-weight: 700; color: var(--density-med); margin-top: 4px; }
+        .setting-list { background: var(--background); border-radius: 16px; margin-bottom: 24px; overflow: hidden; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid var(--border); }
+        .setting-item:last-child { border-bottom: none; }
+        .setting-left { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; color: var(--primary); }
+        .toggle-track { width: 44px; height: 24px; background: var(--density-low); border-radius: 12px; position: relative; cursor: pointer; }
+        .toggle-track.off { background: var(--border); }
+        .toggle-thumb { width: 20px; height: 20px; background: #FFF; border-radius: 50%; position: absolute; top: 2px; left: 22px; transition: 0.2s; }
+        .toggle-track.off .toggle-thumb { left: 2px; }
+        .btn-outline { border: 2px solid var(--density-vhigh); background: #FFF; color: var(--density-vhigh); width: 100%; padding: 14px; border-radius: 14px; font-weight: 700; font-size: 16px; cursor: pointer; }
+
+        /* Report Form */
+        textarea { width: 100%; background: #FFF; color: inherit; padding: 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 14px; margin-bottom: 12px; resize: vertical; min-height: 60px; font-family: inherit; }
+        .feed-card { background: #FFF; border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); display: flex; gap: 12px; }
+        .feed-avatar { width: 36px; height: 36px; background: var(--accent-light); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--primary); font-weight: bold; flex-shrink: 0; }
+        .feed-content { flex: 1; }
+        .feed-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+        .feed-name { font-weight: 700; font-size: 14px; color: var(--primary); }
+        .feed-time { font-size: 12px; color: var(--muted); }
+        .feed-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+        .feed-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+
+        /* ─── LOGIN OVERLAY ─── */
+        #login-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #030A24;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            transition: opacity 0.5s ease;
+        }
+
+        #starfield {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .login-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            padding: 40px 24px;
+            box-sizing: border-box;
+        }
+
+        .l-logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .l-logo-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        
+        .l-logo-icon svg { width: 24px; height: 24px; fill: white; }
+
+        .l-logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            text-align: left;
+        }
+        .l-logo-text small {
+            font-size: 8px;
+            font-weight: 400;
+            opacity: 0.8;
+            display: block;
+            margin-bottom: 2px;
+            letter-spacing: 2px;
+        }
+
+        /* Glassmorphism Login Card */
+        .login-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px 24px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .l-title { font-size: 32px; color: #fff; font-weight: 800; margin-bottom: 8px; text-align: left; }
+        .l-subtitle { font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 30px; text-align: left; line-height: 1.4; }
+
+        .l-input-group { margin-bottom: 20px; position: relative; text-align: left; }
+        .l-input-group label { display: block; font-size: 13px; color: rgba(255,255,255,0.8); margin-bottom: 8px; font-weight: 500; }
+        .l-input-group input { width: 100%; border: none; border-bottom: 1px solid rgba(255,255,255,0.3); padding: 10px 0; font-size: 16px; outline: none; transition: border-color 0.3s; color: #fff; box-sizing: border-box; background: transparent; border-radius: 0; }
+        .l-input-group input:focus { border-bottom-color: #fff; border-bottom-width: 2px; padding-bottom: 9px; box-shadow: none; }
+        .l-input-group input::placeholder { color: rgba(255,255,255,0.3); }
+
+        .l-btn { background-color: var(--accent); color: #fff; border: none; padding: 16px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: background 0.3s; width: 100%; box-sizing: border-box; }
+        .l-btn:hover { background-color: #0284c7; }
+        
+        .l-btn-outline { background-color: transparent; border: 2px solid rgba(255,255,255,0.4); margin-top: 12px; transition: background 0.3s; }
+        .l-btn-outline:hover { background-color: rgba(255,255,255,0.1); }
+
+        .l-forgot { text-align: center; margin-top: 24px; }
+        .l-forgot a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 14px; }
+
+    </style>
+</head>
+<body>
+
+<div id="mobile-container" style="position: relative; overflow: hidden; height: 100vh;">
+
+    <!-- PUSH NOTIFICATION -->
+    <div id="push-notification" style="position: absolute; top: -100px; left: 16px; right: 16px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 16px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; display: flex; gap: 12px; align-items: center;">
+        <img src="logo.png" style="width: 32px; height: 32px; border-radius: 8px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));">
+        <div>
+            <div style="font-weight: 800; font-size: 14px; color: #1e293b;">LumiQ Alert</div>
+            <div style="font-size: 13px; color: #475569; margin-top: 2px;">High queue density detected! Shuttle arriving in 2 mins.</div>
+        </div>
+    </div>
+
+    <!-- LOGIN OVERLAY -->
+    <div id="login-overlay">
+        <canvas id="starfield"></canvas>
+        <div class="login-content">
+            <div class="l-logo-container">
+                <img src="logo.png" alt="LumiQ Logo" style="height: 120px; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));">
+            </div>
+            
+            <div class="login-card">
+                <div class="l-title">LumiQ</div>
+                <div class="l-subtitle">Campus Shuttle Tracker. Sign in to your account.</div>
+                
+                <div class="l-input-group">
+                    <label>E-mail</label>
+                    <input type="text" placeholder="student@isikun.edu.tr">
+                </div>
+                <div class="l-input-group">
+                    <label>Password</label>
+                    <input type="password" placeholder="••••••••">
+                </div>
+                
+                <button class="l-btn" onclick="performLogin()">Login</button>
+                <button class="l-btn l-btn-outline" onclick="alert('Sign up page coming soon!')">Sign Up</button>
+                <div class="l-forgot"><a href="#" onclick="alert('A password reset link will be sent to your student email.')">Forgot your password?</a></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view active" style="overflow-y: auto; height: 100%;">
+        <div id="refresh-indicator" style="height: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; transition: height 0.2s; color: var(--accent);"></div>
+        <div class="hero">
+            <div id="weather-effects"></div>
+            <div class="hero-top">
+                <div>
+                    <div class="hero-label" style="display: flex; align-items: center; gap: 8px;">
+                        <img src="logo.png" style="height: 24px;"> LUMIQ
+                    </div>
+                    <div class="hero-title" id="h-route-title">Çekmeköy</div>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div class="live-chip">
+                        <div class="live-dot"></div>
+                        <div class="live-text">Live</div>
+                    </div>
+                    <div style="width: 36px; height: 36px; background: #FFF; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1);" onclick="openSettings()">
+                        <i class="material-icons" style="color: var(--primary);">person</i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="weather-card">
+                <i class="material-icons" id="w-icon" style="color: #FFF; font-size: 24px;">cloud</i>
+                <div>
+                    <div class="weather-temp" id="w-temp">14°C Şile</div>
+                    <div class="weather-note" id="w-note">Cloudy - Expect normal queues.</div>
+                </div>
+            </div>
+            
+            <div class="queue-hero">
+                <div style="position: relative; height: 120px; width: 200px; margin: 0 auto 20px;">
+                    <svg viewBox="0 0 100 55" width="200" height="110" style="position: absolute; top: 0; left: 0;">
+                        <!-- Background track -->
+                        <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="8" stroke-linecap="round"/>
+                        <!-- Foreground fill -->
+                        <path id="h-queue-ring" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="var(--density-low)" stroke-width="8" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" style="transition: stroke-dashoffset 1s ease-out, stroke 1s ease-out;" />
+                    </svg>
+                    <div style="position: absolute; bottom: 0; left: 0; right: 0; text-align: center;">
+                        <div class="queue-number" id="h-queue" style="font-size: 64px; line-height: 0.8; margin-top: 10px;">0</div>
+                        <div class="queue-unit" style="margin-top: 8px;">people in queue</div>
+                    </div>
+                </div>
+                
+                <div class="alert-toggle" id="btn-alert" onclick="toggleAlerts()">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <i class="material-icons" style="color: rgba(255,255,255,0.6); font-size: 20px;" id="alert-icon">notifications_none</i>
+                        <span class="alert-text">Alert Me</span>
+                    </div>
+                    <div class="toggle-track off" id="alert-toggle-switch" style="width: 36px; height: 20px;">
+                        <div class="toggle-thumb" id="alert-thumb" style="width: 16px; height: 16px; top: 2px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="density-pill" id="h-density-pill">
+                <i class="material-icons" id="h-density-icon">sentiment_satisfied</i>
+                <span id="h-density-text">Low Density</span>
+            </div>
+        </div>
+
+        <!-- SVG Wave Separator -->
+        <div class="hero-wave">
+            <svg viewBox="0 0 480 30" preserveAspectRatio="none">
+                <path d="M0,8 C80,24 160,0 240,12 C320,24 400,4 480,16 L480,30 L0,30 Z" fill="var(--background)"/>
+            </svg>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-box">
+                <i class="material-icons" style="color: var(--accent);">event_seat</i>
+                <div class="stat-val" id="h-seats">40</div>
+                <div class="stat-label">Seats Left</div>
+            </div>
+            <div class="stat-box middle">
+                <i class="material-icons" style="color: var(--accent);">verified</i>
+                <div class="stat-val" id="h-conf">98%</div>
+                <div class="stat-label">Confidence</div>
+            </div>
+            <div class="stat-box">
+                <i class="material-icons" style="color: var(--accent);">schedule</i>
+                <div class="stat-val" id="h-next-time">07:00</div>
+                <div class="stat-label">Next Shuttle</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="card">
+                <div class="cap-header">
+                    <div class="cap-title">Shuttle Capacity</div>
+                    <div class="cap-val"><span id="h-cap-curr">0</span><span id="h-cap-total">/40</span></div>
+                </div>
+                <div class="cap-track">
+                    <div class="cap-fill" id="h-cap-fill"></div>
+                </div>
+                <div class="slider-labels" style="margin-top: 6px;">
+                    <span>0</span><span id="h-cap-mid-lbl">20</span><span id="h-cap-max-lbl">40</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Data Sources</div>
+            <div class="sources-row">
+                <div class="source-chip">
+                    <i class="material-icons" style="color: var(--primary);">videocam</i>
+                    <div>
+                        <div class="src-val" id="h-src-cam">0</div>
+                        <div class="src-lbl">Camera</div>
+                    </div>
+                </div>
+                <div class="source-chip">
+                    <i class="material-icons" style="color: var(--muted);">sensors</i>
+                    <div>
+                        <div class="src-val" id="h-src-sen">0</div>
+                        <div class="src-lbl">Sensor</div>
+                    </div>
+                </div>
+                <div class="source-chip">
+                    <i class="material-icons" style="color: var(--accent);">group</i>
+                    <div>
+                        <div class="src-val" id="h-src-fed">0</div>
+                        <div class="src-lbl">Feedback</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" style="margin-bottom: 24px;">
+            <div class="section-title">Today's Departures</div>
+            <div class="time-scroll" id="h-timetable">
+            </div>
+        </div>
+    </div>
+
+    <!-- MAPS VIEW -->
+    <div id="view-maps" class="view" style="padding: 0;">
+        <div style="width: 100%; height: 250px; background: #CCC; position: relative;">
+            <iframe 
+                id="map-iframe"
+                width="100%" 
+                height="100%" 
+                frameBorder="0" 
+                style="border: 0;"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=28.8%2C40.8%2C29.6%2C41.2&layer=mapnik"
+                allowFullScreen
+            ></iframe>
+        </div>
+        <div style="background: var(--background); border-top-left-radius: 24px; border-top-right-radius: 24px; margin-top: -20px; padding-top: 20px; padding-bottom: 100px; position: relative; z-index: 10; min-height: calc(100% - 230px);">
+            <div style="padding: 0 24px; font-size: 16px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px;">Select a Route</div>
+            <div id="map-list" style="padding: 0 24px;"></div>
+        </div>
+    </div>
+
+    <!-- ANALYTICS VIEW -->
+    <div id="view-analytics" class="view">
+        <div class="header">
+            <h1>Analytics</h1>
+        </div>
+        <div class="section" style="margin-top: 0;">
+            <div class="card" style="margin-bottom: 24px;">
+            <div class="cap-title" style="text-align: center; margin-bottom: 16px;">Confidence Level</div>
+            <div class="conf-center">
+                <svg width="140" height="140" viewBox="0 0 140 140" class="svg-circle">
+                    <circle cx="70" cy="70" r="50" fill="none" stroke="var(--border)" stroke-width="12" />
+                    <circle id="a-conf-circ" cx="70" cy="70" r="50" fill="none" stroke="var(--density-vlow)" stroke-width="12" stroke-dasharray="314" stroke-dashoffset="0" stroke-linecap="round" style="transition: all 1s ease-out;" />
+                </svg>
+                <div class="conf-text" id="a-conf-text">98%</div>
+            </div>
+            <div class="conf-hint" id="a-conf-hint">High confidence — all data sources are closely aligned.</div>
+        </div>
+
+        <div class="section-title">24h Queue Trend</div>
+        <div class="card" style="margin-bottom: 24px; padding: 20px;">
+            <div style="height: 120px; position: relative; border-bottom: 1px solid var(--border); display: flex; align-items: flex-end;">
+                <svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width: 100%; height: 100%; overflow: visible;">
+                    <path d="M 0 35 C 10 35, 10 25, 20 25 C 30 25, 30 10, 40 10 C 50 10, 50 30, 60 30 C 70 30, 70 5, 80 5 C 90 5, 90 15, 100 15 L 100 40 L 0 40 Z" fill="url(#grad)" />
+                    <path d="M 0 35 C 10 35, 10 25, 20 25 C 30 25, 30 10, 40 10 C 50 10, 50 30, 60 30 C 70 30, 70 5, 80 5 C 90 5, 90 15, 100 15" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="var(--accent-light)" />
+                            <stop offset="100%" stop-color="transparent" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 8px; color: var(--muted); font-size: 11px;">
+                <span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span>
+            </div>
+        </div>
+
+        <div class="section-title">Queue Density Heatmap</div>
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 14px; font-style: italic;">Average density by hour</div>
+        <div class="card" style="margin-bottom: 24px;">
+            <div class="heatmap-wrap" id="a-heatmap">
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- REPORT VIEW -->
+    <div id="view-report" class="view">
+        <div class="header">
+            <h1>Report</h1>
+            <p>Help us improve LumiQ by submitting live queue sizes or rating the app.</p>
+        </div>
+        <div class="section" style="margin-top: 0;">
+            <div class="section-title">Crowd Feedback</div>
+            <div class="card">
+                <p style="color: var(--muted); font-size: 14px; margin-bottom: 12px;">How crowded is the shuttle queue right now?</p>
+                <div class="slider-val" id="r-slider-val">0%</div>
+                <input type="range" id="r-slider" min="0" max="100" value="0" oninput="document.getElementById('r-slider-val').innerText = this.value + '%'">
+                <div class="slider-labels"><span>Empty</span><span>Packed</span></div>
+                
+                <p style="color: var(--muted); font-size: 14px; margin-top: 16px; margin-bottom: 8px;">Add a comment (optional)</p>
+                <textarea id="r-comment" placeholder="e.g. The bus is running late..."></textarea>
+                
+                <button class="btn" onclick="submitFeedback()"><i class="material-icons">send</i> Submit Report</button>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Live Community Reports</div>
+            <div id="feed-container">
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-title">Rate LumiQ</div>
+            <div class="card ripple-host">
+                <div class="stars" id="star-container">
+                    <i class="material-icons star" onclick="rate(1)">star</i>
+                    <i class="material-icons star" onclick="rate(2)">star</i>
+                    <i class="material-icons star" onclick="rate(3)">star</i>
+                    <i class="material-icons star" onclick="rate(4)">star</i>
+                    <i class="material-icons star" onclick="rate(5)">star</i>
+                </div>
+                <p style="text-align: center; font-size: 14px; color: var(--muted);" id="rating-txt">0.0/5 · 0 reviews</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="view-admin" class="view">
+        <div class="header">
+            <h1>Admin Panel</h1>
+            <p>Override sensor values manually.</p>
+        </div>
+        <div class="section" style="margin-top: 0;">
+            <div class="card" style="border-top: 3px solid var(--accent); margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong>Shuttle Capacity</strong>
+                    <select id="ad-capacity" onchange="updateCapacity(this.value)" style="padding: 6px; border-radius: 8px; border: 1px solid var(--muted); outline: none; background: transparent; color: inherit;">
+                        <option value="28">28 People</option>
+                        <option value="40" selected>40 People</option>
+                        <option value="50">50 People</option>
+                        <option value="60">60 People</option>
+                    </select>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                    <strong>Weather</strong>
+                    <select id="ad-weather" onchange="updateWeather(this.value)" style="padding: 6px; border-radius: 8px; border: 1px solid var(--muted); outline: none; background: transparent; color: inherit;">
+                        <option value="sunny">Sunny</option>
+                        <option value="cloudy" selected>Cloudy</option>
+                        <option value="rainy">Raining</option>
+                        <option value="snowy">Snowy</option>
+                        <option value="windy">Windy</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card" style="border-top: 3px solid var(--accent); margin-bottom: 20px;">
+                <strong>Demo Actions</strong>
+                <button class="l-btn" style="padding: 10px; margin-top: 10px;" onclick="triggerPush()">Trigger Push Notification</button>
+            </div>
+            <div class="card" style="border-top: 3px solid var(--accent);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <strong>Camera</strong> <span id="ad-cam-txt" style="color: var(--accent); font-weight: bold;">0</span>
+                </div>
+                <input type="range" id="ad-cam" min="0" max="80" value="0" oninput="updateOverride('camera', this.value)">
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px; margin-top: 20px;">
+                    <strong>Sensor</strong> <span id="ad-sen-txt" style="color: var(--accent); font-weight: bold;">0</span>
+                </div>
+                <input type="range" id="ad-sen" min="0" max="80" value="0" oninput="updateOverride('sensor', this.value)">
+<button class="l-btn" style="padding: 10px; margin-top: 20px;" onclick="saveLiveStatusToDatabase()">
+    Save Live Status to Database
+</button>
+
+<p id="ad-save-status" style="font-size: 12px; color: var(--muted); margin-top: 10px;">
+    Changes are not saved yet.
+</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB BAR -->
+    <div class="tab-bar" style="background: white;">
+        <div class="tab active" onclick="switchTab('home', this)">
+            <i class="material-icons">home</i><span>Home</span>
+        </div>
+        <div class="tab" onclick="switchTab('maps', this)">
+            <i class="material-icons">map</i><span>Maps</span>
+        </div>
+        <div class="tab" onclick="switchTab('analytics', this)">
+            <i class="material-icons">insights</i><span>Analytics</span>
+        </div>
+        <div class="tab" onclick="switchTab('report', this)">
+            <i class="material-icons">campaign</i><span>Report</span>
+        </div>
+        <div class="tab" onclick="switchTab('admin', this)">
+            <i class="material-icons">tune</i><span>Admin</span>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div class="settings-modal" id="modal-settings">
+        <div class="settings-sheet">
+            <div class="settings-header">
+                <div class="settings-title">Profile & Settings</div>
+                <i class="material-icons" style="color: var(--muted); cursor: pointer;" onclick="closeSettings()">close</i>
+            </div>
+            
+            <div class="profile-sec">
+                <div class="profile-avatar"><i class="material-icons" style="color: var(--primary); font-size: 40px;">person</i></div>
+                <div class="profile-name">Demo User</div>
+                <div class="profile-points">🏆 1,250 LumiQ Points</div>
+            </div>
+
+            <div class="setting-list">
+                <div class="setting-item">
+                    <div class="setting-left"><i class="material-icons">dark_mode</i> Dark Mode</div>
+                    <div class="toggle-track off" onclick="toggleSetting(this, 'dark-mode')"><div class="toggle-thumb"></div></div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-left"><i class="material-icons">notifications</i> Push Notifications</div>
+                    <div class="toggle-track" onclick="toggleSetting(this)"><div class="toggle-thumb"></div></div>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-left"><i class="material-icons">location_on</i> Share Location Data</div>
+                    <div class="toggle-track" onclick="toggleSetting(this)"><div class="toggle-thumb"></div></div>
+                </div>
+            </div>
+
+            <button class="btn-outline" onclick="logout()">Sign Out</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const API_BASE = "http://localhost:3000/api";
+
+const ROUTE_ID_BY_STOP = {
+    'Çekmeköy Metrogarden - Şile': 1,
+    'Kadıköy - Şile': 2,
+    'Maslak - Şile': 3,
+    'Pendik - Şile': 4
+};
+
+let schedulesFromDatabase = {};
+
+    let state = {
+        capacity: 40,
+        camera: 14,
+        sensor: 17,
+        feedback: 22,
+        stop: 'Çekmeköy Metrogarden - Şile',
+        ratingTotal: 54,
+        ratingCount: 12,
+        weather: 'cloudy'
+    };
+
+    function vibrate(pattern) {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    const stops = [
+        { id: 'Çekmeköy Metrogarden - Şile', title: 'Çekmeköy Metrogarden', desc: 'Direct route between Metrogarden and Şile Campus.', icon: 'subway' },
+        { id: 'Kadıköy - Şile', title: 'Kadıköy Route', desc: 'Rıhtım Deniz Hotel → Sahrayıcedit Starbucks → Campus.', icon: 'directions_boat' },
+        { id: 'Maslak - Şile', title: 'Maslak Route', desc: 'Maslak Campus → 4. Levent Metro → Kavacık Bridge.', icon: 'business' },
+        { id: 'Pendik - Şile', title: 'Pendik Route', desc: 'YHT Station → Pendik Bridge → Kurtköy Metro → Primary School.', icon: 'train' }
+    ];
+
+    function initMap() {
+        const container = document.getElementById('map-list');
+        container.innerHTML = stops.map((s, i) => `
+            <div class="map-row">
+                <div class="line-col">
+                    <div class="dot ${s.id === state.stop ? 'active' : ''}"><div class="inner-dot"></div></div>
+                    ${i !== stops.length - 1 ? '<div class="line-seg"></div>' : ''}
+                </div>
+                <div class="stop-card ${s.id === state.stop ? 'active' : ''}" onclick="selectStop('${s.id}')">
+                    <div class="stop-icon"><i class="material-icons" style="color: ${s.id === state.stop ? '#FFF' : 'var(--primary)'}">${s.icon}</i></div>
+                    <div class="stop-info">
+                        <div class="stop-title">${s.title}</div>
+                        <div class="stop-desc">${s.desc}</div>
+                    </div>
+                    <div class="active-badge">Selected</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function toggleAlerts() {
+        vibrate(20);
+        state.alertsOn = !state.alertsOn;
+        const btn = document.getElementById('btn-alert');
+        const icon = document.getElementById('alert-icon');
+        const toggleSwitch = document.getElementById('alert-toggle-switch');
+        
+        if (state.alertsOn) {
+            btn.classList.add('active');
+            icon.innerText = 'notifications_active';
+            toggleSwitch.classList.remove('off');
+        } else {
+            btn.classList.remove('active');
+            icon.innerText = 'notifications_none';
+            toggleSwitch.classList.add('off');
+        }
+    }
+
+    function openSettings() {
+        vibrate(20);
+        document.getElementById('modal-settings').classList.add('active');
+    }
+
+    function closeSettings() {
+        document.getElementById('modal-settings').classList.remove('active');
+    }
+
+    function toggleSetting(el, type) {
+        vibrate(20);
+        el.classList.toggle('off');
+        if (type === 'dark-mode') {
+            document.getElementById('mobile-container').classList.toggle('dark-mode');
+        }
+    }
+
+    function logout() {
+        closeSettings();
+        const overlay = document.getElementById('login-overlay');
+        overlay.style.display = 'flex';
+        void overlay.offsetWidth;
+        overlay.style.opacity = '1';
+        cancelAnimationFrame(animationId);
+        animateStarfield();
+        switchTab('home', document.querySelector('.tab-bar .tab:nth-child(1)'));
+    }
+
+    function selectStop(id) {
+        state.stop = id;
+        state.camera = Math.floor(Math.random() * 40) + 5;
+        state.sensor = Math.floor(Math.random() * 40) + 5;
+        state.feedback = Math.floor(Math.random() * 40) + 5;
+        initMap();
+        updateUI();
+        loadSchedulesFromDatabase();
+    }
+
+    function switchTab(tabId, el) {
+        vibrate(20);
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        const targetView = document.getElementById('view-' + tabId);
+        targetView.classList.add('active');
+        el.classList.add('active');
+
+if (tabId === 'maps') initMap();
+if (tabId === 'analytics') loadAnalyticsFromDatabase();
+    }
+
+    function updateCapacity(val) {
+        state.capacity = parseInt(val);
+        const maxVal = state.capacity * 2;
+        document.getElementById('ad-cam').max = maxVal;
+        document.getElementById('ad-sen').max = maxVal;
+        document.getElementById('h-cap-max-lbl').innerText = state.capacity;
+        document.getElementById('h-cap-mid-lbl').innerText = Math.round(state.capacity / 2);
+        document.getElementById('h-cap-total').innerText = '/' + state.capacity;
+        updateUI();
+    }
+
+    function updateWeather(val) {
+        vibrate(20);
+        state.weather = val;
+        
+        // Update container classes for dynamic hero background
+        const container = document.getElementById('mobile-container');
+        container.classList.remove('weather-sunny', 'weather-cloudy', 'weather-rainy');
+        container.classList.add('weather-' + val);
+
+        // Update weather particles
+        const fx = document.getElementById('weather-effects');
+        fx.innerHTML = '';
+        if (val === 'sunny') {
+            let html = '<div class="wx-sun-glow"></div><div class="wx-sun-core"></div><div class="wx-sun-beam"></div>';
+            for(let i=0; i<40; i++) {
+                html += `<div class="wx-dust" style="top: ${Math.random()*100}%; left: ${Math.random()*100}%; animation-duration: ${10+Math.random()*10}s; animation-delay: -${Math.random()*20}s;"></div>`;
+            }
+            fx.innerHTML = html;
+        } else if (val === 'cloudy') {
+            let html = '';
+            const layers = ['wx-cloud-back', 'wx-cloud-mid', 'wx-cloud-front'];
+            layers.forEach((layer, layerIdx) => {
+                const count = 3 + layerIdx; // More clouds in front
+                for(let i=0; i<count; i++) {
+                    const speed = 40 - (layerIdx * 10); // Back clouds are slower
+                    const size = 150 + (layerIdx * 50) + Math.random()*100;
+                    html += `<div class="wx-cloud ${layer}" style="width: ${size}px; height: ${size/2.5}px; top: ${-5+Math.random()*40}%; animation-duration: ${speed+Math.random()*10}s; animation-delay: -${Math.random()*40}s;"></div>`;
+                }
+            });
+            fx.innerHTML = html;
+        } else if (val === 'rainy') {
+            let html = '';
+            const layers = ['wx-rain-back', 'wx-rain-mid', 'wx-rain-front'];
+            layers.forEach((layer, layerIdx) => {
+                const count = 20 - (layerIdx * 5); // More thin rain in back
+                for(let i=0; i<count; i++) {
+                    const duration = 0.5 - (layerIdx * 0.1); // Front rain falls faster
+                    html += `<div class="wx-rain ${layer}" style="left: ${-20 + Math.random()*140}%; height: ${20 + (layerIdx*15) + Math.random()*20}px; animation-duration: ${duration+Math.random()*0.1}s; animation-delay: -${Math.random()}s;"></div>`;
+                }
+            });
+            for(let i=0; i<15; i++) { // Rain splashes on bottom
+                html += `<div class="wx-splash" style="left: ${Math.random()*100}%; animation-delay: -${Math.random()}s;"></div>`;
+            }
+            html += '<div class="wx-lightning"></div>';
+            fx.innerHTML = html;
+        } else if (val === 'snowy') {
+            let html = '';
+            const layers = ['wx-snow-back', 'wx-snow-mid', 'wx-snow-front'];
+            layers.forEach((layer, layerIdx) => {
+                const count = 30 - (layerIdx * 5); // More small snow in back
+                for(let i=0; i<count; i++) {
+                    const duration = 6 - (layerIdx * 1); // Front snow falls faster
+                    html += `<div class="wx-snow ${layer}" style="left: ${-20 + Math.random()*140}%; animation-duration: ${duration+Math.random()*2}s; animation-delay: -${Math.random()*10}s;"></div>`;
+                }
+            });
+            fx.innerHTML = html;
+        } else if (val === 'windy') {
+            let html = '';
+            for(let i=0; i<15; i++) {
+                html += `<div class="wx-wind-streak" style="top: ${Math.random()*100}%; width: ${50+Math.random()*150}px; animation-duration: ${0.4+Math.random()*0.8}s; animation-delay: -${Math.random()}s;"></div>`;
+            }
+            for(let i=0; i<8; i++) {
+                html += `<div class="wx-leaf" style="top: ${Math.random()*100}%; animation-duration: ${1+Math.random()*2}s; animation-delay: -${Math.random()*3}s;"></div>`;
+            }
+            fx.innerHTML = html;
+        }
+        
+        const wCardIcon = document.getElementById('w-icon');
+        const wCardTemp = document.getElementById('w-temp');
+        const wCardNote = document.getElementById('w-note');
+        if (val === 'sunny') {
+            wCardIcon.innerText = 'wb_sunny'; wCardTemp.innerText = '24°C Şile'; wCardNote.innerText = 'Clear - Queues moving fast.';
+        } else if (val === 'cloudy') {
+            wCardIcon.innerText = 'cloud'; wCardTemp.innerText = '14°C Şile'; wCardNote.innerText = 'Cloudy - Expect normal queues.';
+        } else if (val === 'rainy') {
+            wCardIcon.innerText = 'water_drop'; wCardTemp.innerText = '10°C Şile'; wCardNote.innerText = 'Raining - Queues moving slower.';
+        } else if (val === 'snowy') {
+            wCardIcon.innerText = 'ac_unit'; wCardTemp.innerText = '-2°C Şile'; wCardNote.innerText = 'Snowing - Expect severe delays.';
+        } else if (val === 'windy') {
+            wCardIcon.innerText = 'air'; wCardTemp.innerText = '12°C Şile'; wCardNote.innerText = 'Windy - Hold onto your hats.';
+        }
+        updateUI();
+    }
+
+   async function triggerPush() {
+    vibrate([50, 50, 50]);
+
+    const message = `Queue alert: ${state.stop} shuttle stop currently has high queue density. Estimated queue: ${Math.round((state.camera + state.sensor + state.feedback) / 3)} people.`;
+
+    try {
+        await fetch(`${API_BASE}/notifications`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                user_id: 1,
+                shuttle_id: 1,
+                message: message
+            })
+        });
+
+        const notif = document.getElementById('push-notification');
+
+        if (notif) {
+            notif.innerHTML = `
+                <strong>LumiQ Notification</strong><br>
+                ${message}
+            `;
+
+            notif.style.top = '16px';
+
+            setTimeout(() => {
+                notif.style.top = '-100px';
+            }, 4000);
+        }
+
+        alert("Notification saved to database.");
+    } catch (err) {
+        console.error("Failed to save notification:", err);
+        alert("Notification could not be saved.");
+    }
+}
+    function updateOverride(type, val) {
+    state[type] = parseInt(val);
+
+    if (type === "camera") {
+        document.getElementById("ad-cam-txt").innerText = val;
+    }
+
+    if (type === "sensor") {
+        document.getElementById("ad-sen-txt").innerText = val;
+    }
+
+    updateUI();
+
+    const statusText = document.getElementById("ad-save-status");
+    if (statusText) {
+        statusText.innerText = "Unsaved changes.";
+    }
+}
+
+async function saveLiveStatusToDatabase() {
+    const statusText = document.getElementById("ad-save-status");
+
+    try {
+        const queue = Math.round(
+            (state.camera * 0.45) +
+            (state.sensor * 0.35) +
+            (state.feedback * 0.20)
+        );
+
+        const response = await fetch(`${API_BASE}/live-status/1`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                queue_count: queue,
+                capacity: state.capacity
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Live status save failed");
+        }
+
+        const saved = await response.json();
+
+        if (statusText) {
+            statusText.innerText = `Saved. Queue: ${saved.queue_count}, Seats left: ${saved.available_seats}, Density: ${saved.density_state}`;
+        }
+
+        updateUI();
+
+        alert("Live status saved to database.");
+    } catch (err) {
+        console.error("Failed to save live status:", err);
+
+        if (statusText) {
+            statusText.innerText = "Save failed.";
+        }
+
+        alert("Live status could not be saved.");
+    }
+}
+
+async function submitFeedback() {
+    const slider = document.getElementById('r-slider');
+    const val = parseInt(slider.value);
+    const commentBox = document.getElementById('r-comment');
+    const commentText = commentBox.value.trim();
+
+    const reportedCount = Math.round((val / 100) * 60);
+
+    try {
+        await fetch(`${API_BASE}/feedback`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                user_id: 1,
+                shuttle_id: 1,
+                stop_id: 1,
+                reported_count: reportedCount,
+                comment: commentText || "No comment"
+            })
+        });
+
+        state.feedback = reportedCount;
+        updateUI();
+
+        await loadFeedbackFromDatabase();
+
+        alert("Thank you! Your report has been saved to the database.");
+
+        launchConfetti();
+
+        slider.value = 0;
+        document.getElementById('r-slider-val').innerText = '0%';
+        commentBox.value = '';
+
+        setTimeout(() => {
+            switchTab('home', document.querySelector('.tab-bar .tab:nth-child(1)'));
+        }, 1200);
+    } catch (err) {
+        console.error("Failed to submit feedback:", err);
+        alert("Feedback could not be saved to the database.");
+    }
+}
+      function renderRating() {
+        const avg = (state.ratingTotal / state.ratingCount).toFixed(1);
+        document.getElementById('rating-txt').innerText = `${avg}/5 · ${state.ratingCount} reviews`;
+        const stars = document.querySelectorAll('.star');
+        stars.forEach((s, i) => {
+            if (i < Math.round(avg)) s.classList.add('active');
+            else s.classList.remove('active');
+        });
+    }
+async function rate(val) {
+    vibrate(20);
+
+    try {
+        await fetch(`${API_BASE}/ratings`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                user_id: 1,
+                shuttle_id: 1,
+                score: val,
+                comment: "Rated from LumiQ frontend"
+            })
+        });
+
+        const stars = document.querySelectorAll('.star');
+        stars.forEach((s, i) => {
+            if (i < val) {
+                s.classList.remove('bounce');
+                void s.offsetWidth;
+                s.classList.add('bounce');
+            }
+        });
+
+        await loadRatingSummaryFromDatabase();
+    } catch (err) {
+        console.error("Failed to submit rating:", err);
+        alert("Rating could not be saved to the database.");
+    }
+}
+async function loadRatingSummaryFromDatabase() {
+    try {
+        const response = await fetch(`${API_BASE}/ratings/summary`);
+        const summary = await response.json();
+
+        const avg = Number(summary.average_score || 0).toFixed(1);
+        const count = summary.rating_count || 0;
+
+        document.getElementById('rating-txt').innerText = `${avg}/5 · ${count} reviews`;
+
+        const stars = document.querySelectorAll('.star');
+        stars.forEach((s, i) => {
+            if (i < Math.round(avg)) {
+                s.classList.add('active');
+            } else {
+                s.classList.remove('active');
+            }
+        });
+    } catch (err) {
+        console.error("Failed to load rating summary:", err);
+    }
+}
+
+async function loadFeedbackFromDatabase() {
+    try {
+        const response = await fetch(`${API_BASE}/feedback`);
+        const feedbackList = await response.json();
+
+        const feed = document.getElementById('feed-container');
+        if (!feed) return;
+
+        feed.innerHTML = feedbackList.map(item => {
+            const initials = item.full_name
+                ? item.full_name.split(" ").map(x => x[0]).join("").substring(0, 2).toUpperCase()
+                : "U";
+
+            const submittedDate = item.submitted_at
+                ? new Date(item.submitted_at).toLocaleString()
+                : "Recently";
+
+            return `
+                <div class="feed-card">
+                    <div class="feed-avatar">${initials}</div>
+                    <div class="feed-content">
+                        <div class="feed-header">
+                            <span class="feed-name">${item.full_name || "User"}</span>
+                            <span class="feed-time">${submittedDate}</span>
+                        </div>
+                        <div class="feed-text">
+                            ${item.comment || "No comment"}
+                            <br>
+                            Reported queue: ${item.reported_count} people
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    } catch (err) {
+        console.error("Failed to load feedback:", err);
+    }
+}
+
+async function loadLiveStatusFromDatabase() {
+    try {
+        const response = await fetch(`${API_BASE}/live-status/1`);
+
+        if (!response.ok) {
+            console.warn("No live status found for shuttle 1 yet.");
+            return;
+        }
+
+        const live = await response.json();
+
+        state.capacity = live.capacity || state.capacity;
+        state.camera = live.queue_count;
+        state.sensor = live.queue_count;
+        state.feedback = live.queue_count;
+
+        updateUI();
+    } catch (err) {
+        console.error("Failed to load live status:", err);
+    }
+}
+
+
+async function loadSchedulesFromDatabase() {
+    try {
+        const routeId = ROUTE_ID_BY_STOP[state.stop] || 1;
+
+        const response = await fetch(`${API_BASE}/schedules?routeId=${routeId}`);
+        const schedules = await response.json();
+
+        schedulesFromDatabase[state.stop] = schedules;
+
+        updateUI();
+    } catch (err) {
+        console.error("Failed to load schedules:", err);
+    }
+}
+
+async function loadAnalyticsFromDatabase() {
+    try {
+        const [
+            summaryRes,
+            sourcesRes,
+            cameraRes,
+            sensorRes,
+            historicalRes
+        ] = await Promise.all([
+            fetch(`${API_BASE}/analytics/summary`),
+            fetch(`${API_BASE}/analytics/sources`),
+            fetch(`${API_BASE}/analytics/camera-data`),
+            fetch(`${API_BASE}/analytics/sensor-data`),
+            fetch(`${API_BASE}/analytics/historical-data`)
+        ]);
+
+        const summary = await summaryRes.json();
+        const sources = await sourcesRes.json();
+        const cameraData = await cameraRes.json();
+        const sensorData = await sensorRes.json();
+        const historicalData = await historicalRes.json();
+
+        renderAnalyticsSummary(summary, sources, cameraData, sensorData, historicalData);
+        renderAnalyticsHeatmapFromDatabase(historicalData);
+
+    } catch (err) {
+        console.error("Failed to load analytics from database:", err);
+    }
+}
+
+function renderAnalyticsSummary(summary, sources, cameraData, sensorData, historicalData) {
+    const analyticsView = document.getElementById("view-analytics");
+    if (!analyticsView) return;
+
+    let panel = document.getElementById("analytics-db-panel");
+
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "analytics-db-panel";
+        panel.className = "section";
+        panel.style.marginTop = "0";
+
+        analyticsView.appendChild(panel);
+    }
+
+    const avgCamera = Number(summary.avg_camera_count || 0).toFixed(1);
+    const avgSensor = Number(summary.avg_sensor_count || 0).toFixed(1);
+    const avgHistorical = Number(summary.avg_historical_queue || 0).toFixed(1);
+    const sensorConfidence = Math.round(Number(summary.avg_sensor_confidence || 0) * 100);
+
+    const latestCamera = cameraData && cameraData.length > 0 ? cameraData[0] : null;
+    const latestSensor = sensorData && sensorData.length > 0 ? sensorData[0] : null;
+    const latestHistorical = historicalData && historicalData.length > 0 ? historicalData[0] : null;
+
+    panel.innerHTML = `
+        <div class="section-title">Database Analytics Summary</div>
+
+        <div class="card" style="margin-bottom: 18px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div>
+                    <div style="font-size: 12px; color: var(--muted); font-weight: 700;">Active Cameras</div>
+                    <div style="font-size: 26px; color: var(--primary); font-weight: 800;">${summary.active_cameras || 0}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--muted); font-weight: 700;">Active Sensors</div>
+                    <div style="font-size: 26px; color: var(--primary); font-weight: 800;">${summary.active_sensors || 0}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--muted); font-weight: 700;">Avg Camera Count</div>
+                    <div style="font-size: 26px; color: var(--accent); font-weight: 800;">${avgCamera}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--muted); font-weight: 700;">Avg Sensor Count</div>
+                    <div style="font-size: 26px; color: var(--accent); font-weight: 800;">${avgSensor}</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 16px; font-size: 13px; color: var(--muted);">
+                Sensor confidence: <strong style="color: var(--primary);">${sensorConfidence}%</strong><br>
+                Historical average queue: <strong style="color: var(--primary);">${avgHistorical}</strong>
+            </div>
+        </div>
+
+        <div class="section-title">Live Data Sources</div>
+
+        <div class="card" style="margin-bottom: 18px;">
+            <div style="font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 10px;">
+                Registered Sources
+            </div>
+
+            ${
+                sources.map(src => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <div style="font-size: 14px; font-weight: 700; color: var(--primary);">
+                                ${src.source_type === "camera" ? "Camera" : "Sensor"} #${src.source_id}
+                            </div>
+                            <div style="font-size: 12px; color: var(--muted);">
+                                ${src.source_name || src.source_detail || "Unknown source"}
+                            </div>
+                            <div style="font-size: 11px; color: var(--muted);">
+                                Stop: ${src.stop_name || "Unknown"}
+                            </div>
+                        </div>
+                        <div style="font-size: 12px; font-weight: 800; color: ${src.status === "active" ? "var(--density-vlow)" : "var(--density-high)"};">
+                            ${src.status}
+                        </div>
+                    </div>
+                `).join("")
+            }
+        </div>
+
+        <div class="section-title">Latest Readings</div>
+
+        <div class="card" style="margin-bottom: 100px;">
+            <div style="margin-bottom: 14px;">
+                <div style="font-size: 14px; font-weight: 800; color: var(--primary);">Latest Camera Data</div>
+                <div style="font-size: 13px; color: var(--muted);">
+                    ${
+                        latestCamera
+                        ? `Detected count: <strong>${latestCamera.detected_count}</strong> · Plate: <strong>${latestCamera.plate_detected || "N/A"}</strong>`
+                        : "No camera data found."
+                    }
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+                <div style="font-size: 14px; font-weight: 800; color: var(--primary);">Latest Sensor Data</div>
+                <div style="font-size: 13px; color: var(--muted);">
+                    ${
+                        latestSensor
+                        ? `Queue count: <strong>${latestSensor.queue_count}</strong> · Confidence: <strong>${Math.round(Number(latestSensor.confidence || 0) * 100)}%</strong>`
+                        : "No sensor data found."
+                    }
+                </div>
+            </div>
+
+            <div>
+                <div style="font-size: 14px; font-weight: 800; color: var(--primary);">Historical Pattern</div>
+                <div style="font-size: 13px; color: var(--muted);">
+                    ${
+                        latestHistorical
+                        ? `Peak hour: <strong>${latestHistorical.peak_hour}</strong> · Average queue: <strong>${latestHistorical.avg_queue}</strong>`
+                        : "No historical data found."
+                    }
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderAnalyticsHeatmapFromDatabase(historicalData) {
+    const heatmap = document.getElementById("a-heatmap");
+    if (!heatmap || !historicalData || historicalData.length === 0) return;
+
+    heatmap.innerHTML = historicalData.slice(0, 6).map(item => {
+        const val = Number(item.avg_queue || 0);
+        const color = val > 30 ? "var(--density-vhigh)" : val > 20 ? "var(--density-high)" : "var(--primary)";
+        const hPct = Math.min(100, (val / 60) * 100);
+
+        const label = item.peak_hour || item.time_slot || "N/A";
+
+        return `
+            <div class="heat-col">
+                <div class="heat-bar-bg">
+                    <div class="heat-bar-fill" style="height: ${hPct}%; background-color: ${color}"></div>
+                </div>
+                <div class="heat-time">${label}</div>
+            </div>
+        `;
+    }).join("");
+}
+
+async function loadInitialBackendData() {
+    await loadRatingSummaryFromDatabase();
+    await loadFeedbackFromDatabase();
+    await loadLiveStatusFromDatabase();
+    await loadSchedulesFromDatabase();
+    await loadAnalyticsFromDatabase();
+}
+
+    function getDensity(queue) {
+        const pct = queue / state.capacity;
+        if (pct <= 0.25) return { label: 'Very Low', color: 'var(--density-vlow)', icon: 'sentiment_very_satisfied' };
+        if (pct <= 0.50) return { label: 'Low', color: 'var(--density-low)', icon: 'sentiment_satisfied' };
+        if (pct <= 0.75) return { label: 'Medium', color: 'var(--density-med)', icon: 'sentiment_neutral' };
+        return { label: 'High', color: 'var(--density-high)', icon: 'sentiment_dissatisfied' };
+    }
+
+    function animateValue(id, endVal) {
+        const obj = document.getElementById(id);
+        const startVal = parseInt(obj.innerText) || 0;
+        if (startVal === endVal) return;
+        const duration = 500;
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.innerText = Math.floor(progress * (endVal - startVal) + startVal);
+            if (progress < 1) window.requestAnimationFrame(step);
+            else obj.innerText = endVal;
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    function updateUI() {
+        const queue = Math.round((state.camera * 0.45) + (state.sensor * 0.35) + (state.feedback * 0.20));
+        const conf = Math.max(20, 98 - Math.abs(state.camera - state.sensor));
+        const density = getDensity(queue);
+        animateValue('h-queue', queue);
+        animateValue('h-seats', Math.max(0, state.capacity - queue));
+        document.getElementById('h-conf').innerText = conf + '%';
+        document.getElementById('h-cap-curr').innerText = queue;
+        const capPct = Math.min(100, (queue / state.capacity) * 100);
+        document.getElementById('h-cap-fill').style.width = capPct + '%';
+        // Dynamic capacity bar color
+        if (capPct < 40) document.getElementById('h-cap-fill').style.background = 'var(--density-vlow)';
+        else if (capPct < 65) document.getElementById('h-cap-fill').style.background = 'var(--density-med)';
+        else if (capPct < 85) document.getElementById('h-cap-fill').style.background = 'var(--density-high)';
+        else document.getElementById('h-cap-fill').style.background = 'var(--density-vhigh)';
+        document.getElementById('h-queue-ring').style.strokeDashoffset = 125.6 - ((Math.min(100, (queue / state.capacity) * 100) / 100) * 125.6);
+        document.getElementById('h-queue-ring').style.stroke = density.color;
+        document.getElementById('h-density-pill').style.backgroundColor = density.color;
+        document.getElementById('h-density-text').innerText = density.label + ' Density';
+        document.getElementById('h-src-cam').innerText = state.camera;
+        document.getElementById('h-src-sen').innerText = state.sensor;
+        document.getElementById('h-src-fed').innerText = state.feedback;
+        document.getElementById('a-conf-text').innerText = conf + '%';
+        document.getElementById('a-conf-circ').style.strokeDashoffset = 314 - (conf / 100 * 314);
+        
+        // Heatmap
+        const hours = [8, 10, 12, 14, 16, 18];
+        document.getElementById('a-heatmap').innerHTML = hours.map(h => {
+            let val = 20;
+            if (h === 8) val = 55;
+            else if (h === 12) val = 40;
+            else if (h === 16) val = 35;
+            else if (h === 18) val = 45;
+            
+            const color = val > 45 ? 'var(--density-vhigh)' : val > 30 ? 'var(--density-high)' : 'var(--primary)';
+            const hPct = Math.min(100, (val / 60) * 100);
+            return `
+                <div class="heat-col">
+                    <div class="heat-bar-bg">
+                        <div class="heat-bar-fill" style="height: ${hPct}%; background-color: ${color}"></div>
+                    </div>
+                    <div class="heat-time">${h}:00</div>
+                </div>
+            `;
+        }).join('');
+
+        // Timetables
+
+      // Timetables from database
+const dbSchedules = schedulesFromDatabase[state.stop] || [];
+
+const times = dbSchedules.length > 0
+    ? dbSchedules.map(s => s.departure_time)
+    : ['Loading...'];
+
+document.getElementById('h-next-time').innerText = times[0];
+
+const etaMod = state.weather === 'rainy' ? 1.5 : (state.weather === 'sunny' ? 0.8 : 1);
+
+document.getElementById('h-timetable').innerHTML = times.map((t, i) => {
+    const scheduleItem = dbSchedules[i];
+
+    let traffic = i === 0 ? 'Moderate 🚦' : 'Light 🟢';
+    if (state.weather === 'rainy') {
+        traffic = i === 0 ? 'Heavy 🔴' : 'Moderate 🚦';
+    }
+
+    const baseEta = scheduleItem && scheduleItem.estimated_duration_min
+        ? scheduleItem.estimated_duration_min
+        : 45;
+
+    const finalEta = Math.round(baseEta * etaMod);
+
+    const shuttleName = scheduleItem && scheduleItem.shuttle_name
+        ? scheduleItem.shuttle_name
+        : 'Shuttle';
+
+    const paymentText = scheduleItem && scheduleItem.is_paid
+        ? 'Paid'
+        : 'Free';
+
+    return `
+        <div class="time-card ${i === 0 ? 'next' : ''}">
+            <div class="time-label">${i === 0 ? 'Next' : 'Later'}</div>
+            <div class="time-text">${t}</div>
+            <div class="eta-box" style="margin-top: 6px;">
+                <div class="eta-text" style="font-size: 11px; font-weight: 600;">ETA: ${finalEta} mins</div>
+                <div class="traffic-text" style="font-size: 11px; font-weight: 600; color: var(--muted);">${shuttleName}</div>
+                <div class="traffic-text" style="font-size: 11px; font-weight: 600; color: var(--muted);">${paymentText} · ${traffic}</div>
+            </div>
+        </div>
+    `;
+}).join('');
+
+        // Admin sync
+        document.getElementById('ad-cam').value = state.camera;
+        document.getElementById('ad-cam-txt').innerText = state.camera;
+        document.getElementById('ad-sen').value = state.sensor;
+        document.getElementById('ad-sen-txt').innerText = state.sensor;
+
+        // Map Routing
+        let origin = 'Istanbul';
+        if (state.stop === 'Çekmeköy Metrogarden - Şile') origin = 'Metrogarden+AVM,+Cekmekoy,+Istanbul';
+        else if (state.stop === 'Kadıköy - Şile') origin = 'Rihtim+Deniz+Hotel,+Kadikoy,+Istanbul';
+        else if (state.stop === 'Maslak - Şile') origin = 'Maslak+Campus,+Istanbul';
+        else if (state.stop === 'Pendik - Şile') origin = 'Pendik+YHT+Istasyonu,+Istanbul';
+        
+        const dest = 'FMV+Isik+University,+Sile,+Istanbul';
+        const iframeSrc = `https://maps.google.com/maps?saddr=${origin}&daddr=${dest}&t=m&output=embed`;
+        const iframeEl = document.getElementById('map-iframe');
+        if (iframeEl && iframeEl.src !== iframeSrc) {
+            iframeEl.src = iframeSrc;
+        }
+    }
+
+    // Pull to Refresh
+    let startY = 0;
+    const viewHome = document.getElementById('view-home');
+    const refreshIndicator = document.getElementById('refresh-indicator');
+    viewHome.addEventListener('touchstart', e => { if (viewHome.scrollTop === 0) startY = e.touches[0].clientY; });
+    viewHome.addEventListener('touchmove', e => {
+        if (startY && viewHome.scrollTop === 0) {
+            let dy = e.touches[0].clientY - startY;
+            if (dy > 0) {
+                refreshIndicator.style.height = Math.min(dy, 60) + 'px';
+                refreshIndicator.innerHTML = dy > 60 ? '<i class="material-icons" style="animation: spin 1s linear infinite;">refresh</i>' : '<i class="material-icons">arrow_downward</i>';
+            }
+        }
+    });
+    viewHome.addEventListener('touchend', e => {
+        if (startY) {
+            startY = 0;
+            if (parseInt(refreshIndicator.style.height) >= 50) {
+                vibrate([20, 20]);
+                refreshIndicator.innerHTML = '<span style="font-size: 14px; font-weight: bold;">Updated</span>';
+                setTimeout(() => { refreshIndicator.style.height = '0px'; }, 1000);
+            } else { refreshIndicator.style.height = '0px'; }
+        }
+    });
+
+   // setInterval(() => {
+//     state.camera = Math.max(0, Math.min(80, state.camera + Math.floor(Math.random() * 5) - 2));
+//     updateUI();
+// }, 5000);
+
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    let swidth, sheight, stars = [], animationId;
+    class Star {
+        constructor() { this.reset(); }
+        reset() { this.x = (Math.random() - 0.5) * 2000; this.y = (Math.random() - 0.5) * 2000; this.z = Math.random() * 1000; }
+        update() { this.z -= 4; if (this.z < 1) this.reset(); }
+        draw() {
+            let sx = (this.x / this.z) * 200 + swidth/2; let sy = (this.y / this.z) * 200 + sheight/2;
+            ctx.fillStyle = 'white'; ctx.fillRect(sx, sy, 2, 2);
+        }
+    }
+    function initStarfield() {
+        swidth = canvas.width = window.innerWidth; sheight = canvas.height = window.innerHeight;
+        for (let i = 0; i < 400; i++) stars.push(new Star());
+        (function anim() {
+            ctx.fillStyle = '#030A24'; ctx.fillRect(0,0,swidth,sheight);
+            stars.forEach(s => { s.update(); s.draw(); });
+            animationId = requestAnimationFrame(anim);
+        })();
+    }
+    initStarfield();
+
+    // ─── RIPPLE EFFECT ───
+    document.addEventListener('click', function(e) {
+        const host = e.target.closest('.ripple-host, .card, .source-chip, .stop-card, .time-card, .btn, .feed-card');
+        if (!host) return;
+        host.style.position = host.style.position || 'relative';
+        host.style.overflow = 'hidden';
+        const circle = document.createElement('span');
+        circle.className = 'ripple';
+        const rect = host.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        circle.style.width = circle.style.height = size + 'px';
+        circle.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        circle.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        host.appendChild(circle);
+        setTimeout(() => circle.remove(), 600);
+    });
+
+    // ─── CONFETTI ───
+    function launchConfetti() {
+        const container = document.createElement('div');
+        container.className = 'confetti-container';
+        document.body.appendChild(container);
+        const colors = ['#0ea5e9', '#38A169', '#ECC94B', '#E53E3E', '#DD6B20', '#93c5fd', '#f472b6'];
+        for (let i = 0; i < 40; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+            piece.style.left = (30 + Math.random() * 40) + '%';
+            piece.style.top = '50%';
+            piece.style.animationDelay = (Math.random() * 0.3) + 's';
+            piece.style.animationDuration = (0.8 + Math.random() * 0.6) + 's';
+            piece.style.width = (6 + Math.random() * 8) + 'px';
+            piece.style.height = (6 + Math.random() * 8) + 'px';
+            piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            container.appendChild(piece);
+        }
+        setTimeout(() => container.remove(), 2000);
+    }
+
+    // ─── ROUTE TITLE SLIDE ───
+    const origSelectStop = selectStop;
+    selectStop = function(id) {
+        const titleEl = document.getElementById('h-route-title');
+        titleEl.classList.add('title-slide-out');
+        setTimeout(() => {
+            origSelectStop(id);
+            const stop = stops.find(s => s.id === id);
+            if (stop) titleEl.innerText = stop.title.split(' ')[0];
+            titleEl.classList.remove('title-slide-out');
+            titleEl.classList.add('title-slide-in');
+            setTimeout(() => titleEl.classList.remove('title-slide-in'), 300);
+        }, 200);
+    };
+
+    function performLogin() {
+        vibrate(30);
+        document.getElementById('login-overlay').style.opacity = '0';
+        setTimeout(() => { document.getElementById('login-overlay').style.display = 'none'; cancelAnimationFrame(animationId); }, 500);
+    }
+    
+    // Initialize initial weather state
+    updateWeather(state.weather);
+    initMap();
+    updateUI();
+    renderRating();
+    loadInitialBackendData();
+</script>
+</body>
+</html>
